@@ -1,0 +1,523 @@
+<div class="filter-row">
+  <div class="filter-row__cont">
+    <form action="#" method="GET" role="search" class="form-row">
+      <fieldset class="select-item" id="select-condition">
+        <div class="select-item__cont">
+          <div class="select-item__cont-selected">
+            <span>Usage</span>
+          </div>
+          <div class="select-item__cont-options">
+            <label>
+              <input
+                type="radio"
+                name="sortCondition"
+                value="All Inventory"
+                checked=""
+              />
+              Usage
+            </label>
+            <label>
+              <input type="radio" name="sortCondition" value="All Inventory" />
+            </label>
+          </div>
+        </div>
+      </fieldset>
+      <fieldset class="select-item" id="select-year">
+        <div class="select-item__cont">
+          <div class="select-item__cont-selected">
+            <span>Year</span>
+          </div>
+          <div class="select-item__cont-options">
+            <label>
+              <input
+                type="radio"
+                name="sortYear"
+                value="All Inventory"
+                checked=""
+              />
+              Year
+            </label>
+            <label>
+              <input type="radio" name="sortYear" value="All Inventory" />
+            </label>
+          </div>
+        </div>
+      </fieldset>
+      <fieldset class="select-item" id="select-category">
+        <div class="select-item__cont">
+          <div class="select-item__cont-selected">
+            <span>type</span>
+          </div>
+          <div class="select-item__cont-options">
+            <label>
+              <input
+                type="radio"
+                name="sortModels"
+                value="All Inventory"
+                checked=""
+              />
+              type
+            </label>
+            <label>
+              <input type="radio" name="sortModels" value="All Inventory" />
+            </label>
+          </div>
+        </div>
+      </fieldset>
+      <fieldset class="select-item" id="select-make">
+        <div class="select-item__cont">
+          <div class="select-item__cont-selected">
+            <span>Make</span>
+          </div>
+          <div class="select-item__cont-options">
+            <label>
+              <input
+                type="radio"
+                name="sortMake"
+                value="All Inventory"
+                checked=""
+              />
+              Make
+            </label>
+            <label>
+              <input type="radio" name="sortMake" value="All Inventory" />
+            </label>
+          </div>
+        </div>
+      </fieldset>
+      <fieldset class="select-item" id="select-subcategory">
+        <div class="select-item__cont">
+          <div class="select-item__cont-selected">
+            <span>styles</span>
+          </div>
+          <div class="select-item__cont-options">
+            <label>
+              <input
+                type="radio"
+                name="sortSubCategory"
+                value="All Inventory"
+                checked=""
+              />
+              styles
+            </label>
+            <label>
+              <input
+                type="radio"
+                name="sortSubCategory"
+                value="All Inventory"
+              />
+            </label>
+          </div>
+        </div>
+      </fieldset>
+      <button type="submit" class="cta-submit">
+        find your equipment
+        <i class="fa-solid fa-angle-right"></i>
+      </button>
+    </form>
+  </div>
+</div>
+
+<script>
+  jQuery(document).ready(function ($) {
+    $('.select-item__cont-selected').on('click', function (e) {
+      e.stopPropagation();
+      var currentContainer = $(this).closest('.select-item__cont');
+      $('.select-item__cont').not(currentContainer).removeClass('expanded');
+      currentContainer.toggleClass('expanded');
+    });
+
+    $(document).on('click', function () {
+      $('.select-item__cont').removeClass('expanded');
+    });
+
+    $('.select-item__cont-options').on('click', function (e) {
+      e.stopPropagation();
+    });
+
+    $('.form-row').on('change', 'input[type="radio"]', function () {
+      var selectedText = $(this).parent().text().trim();
+      var container = $(this).closest('.select-item__cont');
+      container.find('.select-item__cont-selected span').text(selectedText);
+      container.removeClass('expanded');
+    });
+
+    $('.form-row').submit(function (e) {
+      e.preventDefault();
+
+      var selectedCondition = $('input[name="sortCondition"]:checked').val();
+      var selectedModel = $('input[name="sortModels"]:checked').val();
+      var selectedSubCateogry = $(
+        'input[name="sortSubCategory"]:checked'
+      ).val();
+      var selectedMake = $('input[name="sortMake"]:checked').val();
+      var selectedYear = $('input[name="sortYear"]:checked').val();
+      var defaultVal = 'All Inventory';
+      var searchText = '';
+
+      var makeMap = { 'TRITON BOATS': 'Triton+Boats' };
+
+      var searchurl = '/inventory/?';
+
+      if (searchText) {
+        searchurl +=
+          'post_type=wpp_manage_inventory&s=' +
+          encodeURIComponent(searchText) +
+          '&';
+      }
+
+      if (selectedCondition && selectedCondition !== defaultVal) {
+        searchurl += 'condition=' + encodeURIComponent(selectedCondition) + '&';
+      }
+
+      if (selectedModel && selectedModel !== defaultVal) {
+        searchurl += 'category=' + encodeURIComponent(selectedModel) + '&';
+      }
+
+      if (selectedSubCateogry && selectedSubCateogry !== defaultVal) {
+        searchurl +=
+          'subcategory=' + encodeURIComponent(selectedSubCateogry) + '&';
+      }
+
+      if (selectedMake && selectedMake !== defaultVal) {
+        var formatBrand =
+          makeMap[selectedMake] || encodeURIComponent(selectedMake);
+        searchurl += 'make=' + formatBrand + '&';
+      }
+
+      if (selectedYear && selectedYear !== defaultVal) {
+        searchurl +=
+          'min-year=' +
+          encodeURIComponent(selectedYear) +
+          '&max-year=' +
+          encodeURIComponent(selectedYear) +
+          '&';
+      }
+
+      if (searchurl.endsWith('&') || searchurl.endsWith('?')) {
+        searchurl = searchurl.slice(0, -1);
+      }
+
+      window.location.href = searchurl;
+    });
+
+    $.ajax({
+      url: '/inventory',
+      type: 'GET',
+      success: function (data) {
+        var response = $(data);
+
+        response.find('.inventory-search-title').each(function () {
+          var categoryText = $(this).text().trim().toLowerCase();
+          var targetID = '';
+          var inputName = '';
+
+          if (categoryText === 'category') {
+            targetID = '#select-category';
+            inputName = 'sortModels';
+          } else if (categoryText === 'make') {
+            targetID = '#select-make';
+            inputName = 'sortMake';
+          } else if (categoryText === 'condition') {
+            targetID = '#select-condition';
+            inputName = 'sortCondition';
+          } else if (categoryText === 'year') {
+            targetID = '#select-year';
+            inputName = 'sortYear';
+          } else if (categoryText === 'subcategory') {
+            targetID = '#select-subcategory';
+            inputName = 'sortSubCategory';
+          }
+
+          if (targetID) {
+            $(targetID + ' .select-item__cont-options label')
+              .not(':first')
+              .remove();
+
+            if (categoryText === 'year') {
+              var parentBlock = $(this).closest('.unit-search');
+              if (!parentBlock.length) {
+                parentBlock = $(this).parent().parent();
+              }
+              var minYear =
+                parseInt(parentBlock.find('.min-year').val()) || 2015;
+              var maxYear =
+                parseInt(parentBlock.find('.max-year').val()) || 2025;
+
+              for (var i = maxYear; i >= minYear; i--) {
+                var newInput = $('<input>', {
+                  type: 'radio',
+                  name: inputName,
+                  value: i,
+                });
+                var newLabel = $('<label>')
+                  .append(newInput)
+                  .append(' ' + i);
+                $(targetID + ' .select-item__cont-options').append(newLabel);
+              }
+            } else {
+              $(this)
+                .parent()
+                .parent()
+                .find('ul.inventory-filter-box .filter-checkbox-content label')
+                .each(function () {
+                  var itemText = $(this).text().trim();
+                  if (itemText) {
+                    var newInput = $('<input>', {
+                      type: 'radio',
+                      name: inputName,
+                      value: itemText,
+                    });
+                    var newLabel = $('<label>')
+                      .append(newInput)
+                      .append(' ' + itemText);
+                    $(targetID + ' .select-item__cont-options').append(
+                      newLabel
+                    );
+                  }
+                });
+            }
+          }
+        });
+      },
+      error: function (error) {
+        console.log('Error loading dynamic filters:', error.statusText);
+      },
+    });
+  });
+</script>
+
+<!-- <style>
+      .filter-row {
+    background-color: $primary-color;
+
+    &__cont {
+      @include container-full;
+      padding-top: 105px !important;
+      padding-bottom: 60px !important;
+      position: relative;
+      z-index: 3;
+      margin-top: -75px;
+
+      @media (min-width: $screen-lg-min) {
+        // padding-bottom: 60px !important;
+      }
+
+      .form-row {
+        display: grid;
+        grid-template-columns: repeat(1, 1fr);
+        gap: 5px;
+        width: 100%;
+
+        @media (min-width: $screen-md-min) {
+          grid-template-columns: repeat(3, 1fr);
+        }
+
+        @media (min-width: $screen-c-min) {
+          grid-template-columns: repeat(6, 214px);
+        }
+
+        @media (min-width: $screen-full) {
+          grid-template-columns: repeat(6, 1fr);
+        }
+
+        .select-item {
+          padding: 0 !important;
+          width: 100%;
+          height: 65px;
+
+          &:nth-child(1) {
+            .select-item__cont-selected {
+              border-top-left-radius: 12px;
+              border-top-right-radius: 12px;
+
+              @media (min-width: $screen-md-min) {
+                border-bottom-left-radius: 12px;
+                border-top-right-radius: 0;
+              }
+            }
+
+            .select-item__cont-options {
+              overflow-y: hidden !important;
+            }
+          }
+
+          &:nth-child(5) {
+            .select-item__cont-selected {
+              border-bottom-left-radius: 12px;
+              border-bottom-right-radius: 12px;
+
+              @media (min-width: $screen-md-min) {
+                border-top-right-radius: 12px;
+                border-bottom-left-radius: 0;
+              }
+            }
+          }
+
+          &__cont {
+            @include flex-col;
+            justify-content: start;
+            position: relative;
+            width: 100%;
+            max-height: 65px;
+            overflow: hidden;
+            transition: all ease-in-out 0.2s;
+
+            @media (min-width: $screen-c-min) {
+              max-width: 214px;
+            }
+
+            @media (min-width: $screen-full) {
+              max-width: 100%;
+            }
+
+            &.expanded {
+              max-height: inherit !important;
+              z-index: 99;
+
+              .select-item__cont-selected {
+                border-bottom-left-radius: 0;
+                border-bottom-right-radius: 0;
+              }
+
+              .select-item__cont-options {
+                max-height: 300px;
+                overflow-y: scroll;
+              }
+            }
+
+            &:hover {
+              .select-item__cont-selected {
+                background-color: $tertiary-color !important;
+              }
+            }
+
+            &-selected {
+              @include flex-row;
+              position: relative;
+              padding: 10px;
+              height: 65px;
+              min-height: 65px;
+              width: 100%;
+              cursor: pointer;
+              background-color: #fcf8ed;
+              transition: all ease-in-out 0.2s;
+
+              span {
+                color: #121212;
+                font-family: Poppins;
+                font-size: 16px;
+                font-style: normal;
+                font-weight: 400;
+                line-height: normal;
+                text-transform: capitalize;
+              }
+
+              &::after {
+                content: $button-down;
+                position: relative;
+                font-family: "Font Awesome 6 Free";
+                font-weight: 900;
+                color: #121212;
+              }
+            }
+
+            &-options {
+              @include flex-col;
+              justify-content: start;
+              align-items: flex-start;
+              width: 100%;
+              max-height: 0px;
+              transition: all ease-in-out 0.2s;
+
+              label {
+                @include flex-row;
+                justify-content: start;
+                gap: 10px;
+                background-color: #c6baaa;
+                width: 100%;
+                margin: 0 !important;
+                padding: 10px;
+                position: relative;
+
+                color: #121212;
+                font-family: Poppins;
+                font-size: 16px;
+                font-style: normal;
+                font-weight: 400;
+                line-height: normal;
+                text-transform: capitalize;
+                cursor: pointer;
+                transition: all ease-in-out 0.2s;
+
+                &:last-of-type {
+                  border-bottom-left-radius: 12px;
+                  border-bottom-right-radius: 12px;
+                }
+
+                &:not(:last-of-type) {
+                  border-bottom: 1px solid #806c61;
+                }
+
+                input {
+                  position: absolute;
+                  top: 50%;
+                  left: 0;
+                  transform: translateY(-50%);
+                  opacity: 0;
+                }
+
+                &:hover {
+                  background-color: $secondary-color;
+                }
+              }
+            }
+          }
+        }
+
+        .cta-submit {
+          @include flex-centered;
+          width: 100%;
+          height: 65px;
+          padding: 10px;
+          gap: 10px;
+          border-radius: 12px;
+          background-color: $tertiary-color;
+          color: #121212;
+          font-family: Poppins;
+          font-size: 14px;
+          font-style: normal;
+          font-weight: 400;
+          line-height: normal;
+          text-transform: capitalize;
+          border: none !important;
+          margin-top: 10px;
+          transition: all ease-in-out 0.2s;
+
+          @media (min-width: $screen-md-min) {
+            margin-top: 0;
+          }
+
+          @media (min-width: $screen-full) {
+            font-size: 16px;
+          }
+
+          i {
+            color: #121212;
+            font-size: 16px;
+            transition: all ease-in-out 0.2s;
+          }
+
+          &:hover {
+            background-color: $secondary-color;
+            color: $color-white;
+
+            i {
+              color: $color-white;
+            }
+          }
+        }
+      }
+    }
+  }
+</style> -->
